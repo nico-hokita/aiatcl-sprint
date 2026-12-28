@@ -478,10 +478,12 @@
           <div class="muted">Use Safari/Chrome (not Drive preview) to keep your cache.</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="chip" id="exportProgBtn" type="button">Save Backup</button>
+          <button class="chip" id="copyTeacherBtn" type="button" style="background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);">📋 Copy for AI Teacher</button>
+          <button class="chip" id="exportProgBtn" type="button">Save to Drive / Files</button>
           <label class="chip" style="cursor:pointer;">Load Backup<input id="importProgInput" type="file" accept=".json" style="display:none;" /></label>
-          <button class="chip" id="resetProgBtn" type="button" style="color:var(--rose); border-color:#FECDD3;">Reset Progress</button>
+          <button class="chip" id="resetProgBtn" type="button" style="color:var(--rose); border-color:#FECDD3;">Reset</button>
         </div>
+        <div class="muted" id="teacherCopyStatus" style="margin-top:6px; width:100%;">Tip: Save backup JSON into <code>Google Drive / AIATCL_Cert_Prep</code> so Antigravity/Codex can grade your weak spots on any PC.</div>
       </div>
     </div>
   </section>
@@ -709,7 +711,7 @@ function updateDashboard() {
   const daysLeft = Math.max(0, Math.ceil((EXAM_DATE - now) / 86400000));
   const elapsedDays = Math.min(STUDY_DAYS, Math.max(1, Math.floor((now - EXAM_START) / 86400000) + 1));
 
-  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left`;
+  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left • v10`;
   document.getElementById("heroDayLabel").textContent = `Day ${elapsedDays} of ${STUDY_DAYS} • ${daysLeft} Days to Exam`;
 
   const p1Weight = P1_CARDS.reduce((acc, c) => acc + getMasteryWeight(c.id), 0);
@@ -1395,13 +1397,51 @@ renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
 renderCheckGroup("timelineList", TIMELINE_ITEMS);
 
 /* =========================================================
-   Export / Import Progress JSON
+   AI Teacher Snapshot + Export / Import Progress JSON
    ========================================================= */
+document.getElementById("copyTeacherBtn").addEventListener("click", () => {
+  const buckets = { core: [], rag: [], gov: [], ops: [] };
+  QS.forEach(q => buckets[domainBucket(q.domain)].push(q));
+  const catSummary = Object.entries(buckets).map(([k, arr]) => {
+    const locked = arr.filter(q => (state.mem[q.id]?.reps || 0) >= 3).length;
+    const seen = arr.filter(q => !!state.mem[q.id]).length;
+    const pct = Math.round((arr.reduce((a, q) => a + getMasteryWeight(q.id), 0) / arr.length) * 100);
+    return `- ${k}: ${pct}% (${locked}/${arr.length} locked, ${seen} seen)`;
+  }).join("\n");
+  const missDetails = state.misses.slice(0, 12).map(id => {
+    const q = QS.find(x => x.id === id);
+    return q ? `- [${q.id}] (${q.domain}) ${q.qEn || q.q}` : `- [${id}]`;
+  }).join("\n") || "- None yet";
+  const leeches = Object.entries(state.mem)
+    .filter(([, m]) => (m.lapses || 0) >= 2)
+    .sort((a, b) => (b[1].lapses || 0) - (a[1].lapses || 0))
+    .slice(0, 8)
+    .map(([id, m]) => `${id} (${m.lapses} misses)`).join(", ") || "None";
+  const p1Locked = P1_CARDS.filter(c => (state.mem[c.id]?.reps || 0) >= 3).length;
+  const report = [
+    `AIATCL 2.0 Progress Snapshot (${todayStr()} | App v10)`,
+    `Overall Pace: ${document.getElementById("paceText").textContent} | Status: ${document.getElementById("topPaceChip").textContent} | Streak: ${calcStreak()}d | Sessions: ${state.sessionsDone || 0}`,
+    `P1 Cards: ${p1Locked}/${P1_CARDS.length} locked | ZH Qs Seen: ${Object.keys(state.answeredQs).length}/${QS.length}`,
+    `By Category:\n${catSummary}`,
+    `Top Leeches (2+ misses): ${leeches}`,
+    `Current Miss Book (${state.misses.length}):\n${missDetails}`,
+    `Teacher Request: Diagnose my weakest exam domain, explain my top missed traps in simple English, and tell me what to focus on in my next 15-min commute.`
+  ].join("\n");
+  const st = document.getElementById("teacherCopyStatus");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(report).then(() => {
+      st.textContent = "✅ Copied! Paste directly into Antigravity, Gemini, or ChatGPT for instant teacher coaching.";
+    }).catch(() => { prompt("Copy progress snapshot:", report); });
+  } else {
+    prompt("Copy progress snapshot:", report);
+  }
+});
+
 document.getElementById("exportProgBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ appVersion: "v10", exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `aiatcl_progress_${todayStr()}.json`;
+  a.download = `aiatcl_progress_latest.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 });

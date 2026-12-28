@@ -1,4 +1,4 @@
-const CACHE = "aiatcl-sprint-v13";
+const CACHE = "aiatcl-sprint-v14";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
@@ -11,10 +11,12 @@ self.addEventListener("activate", e => {
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== self.location.origin ||
+      !url.href.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    if (e.request.mode === "navigate" && new URL(e.request.url).searchParams.has("u")) {
+    if (e.request.mode === "navigate" && url.searchParams.has("u")) {
       try {
         const live = await fetch(e.request, { cache: "reload" });
         if (live.ok) return live;

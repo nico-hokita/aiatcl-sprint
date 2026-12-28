@@ -52,7 +52,7 @@
     font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body { padding-bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom) + 18px); }
@@ -408,6 +408,38 @@
     }
     html { scroll-padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
   }
+  /* Sync lives beside pace, with the settings tucked into Today. */
+  .top-chips { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  #syncPill {
+    display: flex; align-items: center; min-height: 44px; background: none;
+    border: 0; padding: 0; cursor: pointer; font: inherit;
+  }
+  #syncPill span { background: var(--teal-soft); color: var(--teal-dark); }
+  #syncPill[data-mode="error"] span { background: var(--rose-soft); color: var(--rose); }
+  #syncPill[data-mode="offline"] span { background: var(--amber-soft); color: #92400E; }
+  @media (max-width: 470px) {
+    .logo { display: none; }
+    .topbar-inner { padding: 7px 12px; gap: 5px; flex-wrap: wrap; }
+    .pace-chip { font-size: 11px; padding: 6px 8px; }
+    .brand-sub { font-size: 11px; }
+    .top-chips { gap: 4px; }
+  }
+  #syncCard { scroll-margin-top: 76px; }
+  #syncCard .btn-row { gap: 8px; margin: 10px 0; }
+  #syncCard .cta-btn { padding: 11px 5px; font-size: 13.5px; min-height: 46px; }
+  #syncCard .chip { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+  #syncCard button:disabled { opacity: 0.65; cursor: default; }
+  #syncStatus { font-size: 13px; line-height: 1.45; }
+  #syncLast { display: block; font-size: 12px; margin-top: 3px; color: var(--muted); }
+  #syncSetup { margin: 8px 0 14px; border-bottom: 1px solid var(--border); }
+  #syncSetup summary { cursor: pointer; padding: 11px 0; color: var(--teal-dark); font-size: 14px; font-weight: 600; }
+  #syncSetup label { display: block; font-size: 13px; font-weight: 500; }
+  #syncSetup .search-input { display: block; margin: 4px 0 10px; font-weight: 400; font-size: 16px; min-width: 0; }
+  #syncSetup .auto-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  #syncAuto { width: 20px; height: 20px; accent-color: var(--teal-dark); flex-shrink: 0; }
+  #syncSetup .muted { font-size: 12px; line-height: 1.5; }
+  #syncSetup .btn-row { margin-bottom: 16px; }
+  #syncDisconnect { color: var(--rose); }
 </style>
 </head>
 <body>
@@ -421,7 +453,10 @@
         <div class="brand-sub" id="topCountdown">Jan 9, 2027 • 10:35</div>
       </div>
     </div>
-    <div class="pace-chip pace-track" id="topPaceChip">Checking pace…</div>
+    <div class="top-chips">
+      <div class="pace-chip pace-track" id="topPaceChip">Checking pace…</div>
+      <button id="syncPill" type="button"><span class="pace-chip">☁️ Setup</span></button>
+    </div>
   </div>
 </header>
 
@@ -499,12 +534,35 @@
     </div>
 
     <!-- Backup / Sync progress safely -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <div style="font-size:14px; font-weight:900;">Progress Saved Locally</div>
-          <div class="muted">Use Safari/Chrome (not Drive preview) to keep your cache.</div>
+    <div class="card" id="syncCard">
+      <div style="font-size:15px; font-weight:600;">Cloud sync &amp; backup</div>
+      <div class="btn-row">
+        <button class="cta-btn cta-teal" id="syncNow" type="button">☁️ Sync Now</button>
+        <button class="cta-btn cta-soft" id="syncLoad" type="button">⬇️ Load Latest</button>
+      </div>
+      <div role="status" aria-live="polite">
+        <div id="syncStatus">Saved on this device.</div>
+        <span id="syncLast"></span>
+      </div>
+      <details id="syncSetup">
+        <summary>⚙️ Cloud Sync Setup</summary>
+        <label>Secret Gist ID
+          <input class="search-input" id="syncGist" placeholder="32-char Secret Gist ID" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </label>
+        <label>GitHub token
+          <input class="search-input" id="syncToken" type="password" placeholder="ghp_... (gist scope only)" autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+        </label>
+        <label>Device label
+          <input class="search-input" id="syncDevice" placeholder="iPhone / MacBook / Work PC" maxlength="24" autocomplete="off" />
+        </label>
+        <label class="auto-row"><input type="checkbox" id="syncAuto" checked />Auto-sync on startup and after reviews</label>
+        <div class="muted">Use the same secret Gist on all devices. Start with <code>{}</code> in <code>aiatcl_progress.json</code>. Anyone with its link can read progress and revision history. The token stays in this browser’s local storage. Use a trusted device.</div>
+        <div class="btn-row">
+          <button class="cta-btn cta-teal" id="syncSave" type="button">Save &amp; Test Sync</button>
+          <button class="cta-btn cta-soft" id="syncDisconnect" type="button">Disconnect Sync</button>
         </div>
+      </details>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="chip" id="copyTeacherBtn" type="button" style="background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);">📋 Copy for AI Teacher</button>
           <button class="chip" id="exportProgBtn" type="button">Save to Drive / Files</button>
@@ -580,7 +638,7 @@
     </div>
   </section>
   <div style="text-align:center; padding:14px 8px 6px; font-size:11.5px; color:var(--muted);">
-    AIATCL 2.0 Sprint Studio • <strong>Build v13 (FSRS)</strong> • Dual-Saved
+    AIATCL 2.0 Sprint Studio • <strong>Build v14 (FSRS + Sync)</strong> • Dual-Saved
     <button class="small-link" id="pwaRefreshBtn" type="button" style="margin-left:6px; font-size:11.5px;">🔄 Update App</button>
   </div>
 </main>
@@ -610,11 +668,13 @@ const P1_CARDS = CARDS.filter(c => c.p === "P1");
 
 function defaultState() {
   return {
+    updatedAt: 0, resetAt: 0, // epoch milliseconds of study edits, independent of network requests
+    undone: {},             // item -> timestamps of reviews explicitly undone
     masteredCards: {},   // legacy compat
     answeredQs: {},      // qId -> { score: 0..2, right: bool, picked: [] }
     mem: {},             // Anki-grade FSRS memory: id -> { s, d, reps, lapses, state, dueAt, lastReview, ivl, history }
     conceptWeak: {},     // Cross-redundancy weakness counter per concept cluster
-    misses: [],          // array of qIds
+    misses: [],          // newest missed questions and relearning cards first
     checklist: {},
     dayDone: {},         // "YYYY-MM-DD" -> count of actions
     sessionsDone: 0,
@@ -627,34 +687,155 @@ function defaultState() {
 
 function normalizeMemEntry(m) {
   if (!m) return null;
-  const now = Date.now();
+  const count = n => Number.isFinite(n) && n >= 0 ? n : 0;
+  const reps = Math.floor(count(m.reps));
   return {
-    s: typeof m.s === "number" && m.s > 0 ? m.s : (m.reps >= 2 ? 2.5 : m.reps === 1 ? 1.0 : 0.4),
-    d: typeof m.d === "number" ? Math.min(10, Math.max(1, m.d)) : 5.0,
-    reps: m.reps || 0,
-    lapses: m.lapses || 0,
-    state: m.state || (m.reps > 0 ? "review" : "new"),
-    dueAt: m.dueAt || 0,
-    lastReview: m.lastReview || m.lastSeen || now,
-    ivl: m.ivl ?? m.interval ?? 0,
-    history: Array.isArray(m.history) ? m.history.slice(-6) : [],
+    s: count(m.s) || (reps >= 2 ? 2.5 : reps === 1 ? 1.0 : 0.4),
+    d: Number.isFinite(m.d) ? Math.min(10, Math.max(1, m.d)) : 5,
+    reps, lapses: count(m.lapses),
+    state: ["new", "learning", "review", "relearning"].includes(m.state) ? m.state : (reps ? "review" : "new"),
+    dueAt: count(m.dueAt),
+    lastReview: epoch(m.lastReview) || epoch(m.lastSeen),
+    ivl: count(m.ivl ?? m.interval),
+    history: Array.isArray(m.history) ? m.history.filter(g => [1,2,3,4].includes(g)).slice(-6) : [],
   };
+}
+
+function epoch(value) {
+  const ms = typeof value === "string" ? Date.parse(value) : value;
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+function devicePrefs(s) {
+  return { showPinyin: !!s.showPinyin, showEnGloss: !!s.showEnGloss, showTrapHL: s.showTrapHL !== false };
+}
+
+function missedItems(s) {
+  const keys = new Set([...Object.keys(s.answeredQs), ...Object.keys(s.mem)]);
+  return [...keys].filter(id => s.answeredQs[id]?.right === false || s.mem[id]?.state === "relearning")
+    .sort((a, b) => (s.mem[b]?.lastReview || 0) - (s.mem[a]?.lastReview || 0) || (a < b ? -1 : 1));
+}
+
+// An older tab may have reviewed one new card without seeing a reset. In
+// that case carry only post-reset reviews across the reset boundary.
+function sinceReset(s, resetAt) {
+  if (epoch(s.resetAt) >= resetAt) return s;
+  const fresh = defaultState();
+  if (epoch(s.updatedAt) < resetAt) return fresh;
+  fresh.updatedAt = epoch(s.updatedAt);
+  for (const [id, m] of Object.entries(s.mem)) {
+    if (!(m.lastReview > resetAt)) continue;
+    fresh.mem[id] = m;
+    if (s.answeredQs[id]) fresh.answeredQs[id] = s.answeredQs[id];
+  }
+  return fresh;
+}
+
+function mergeSyncStates(local, remote) {
+  const resetAt = Math.max(epoch(local.resetAt), epoch(remote.resetAt));
+  const a = sinceReset({ ...defaultState(), ...local }, resetAt);
+  const b = sinceReset({ ...defaultState(), ...remote }, resetAt);
+  const result = { ...defaultState(), ...devicePrefs(local), resetAt,
+    updatedAt: Math.max(resetAt, epoch(a.updatedAt), epoch(b.updatedAt)),
+    lastSessionIds: [...a.lastSessionIds] };
+  const union = (...maps) => [...new Set(maps.flatMap(map => Object.keys(map)))].sort();
+  const ids = union(a.mem, b.mem, a.answeredQs, b.answeredQs, a.masteredCards, b.masteredCards, a.undone, b.undone);
+  for (const id of ids) {
+    // Undo may arrive after a review was already pushed. Exclude only that
+    // specific review, never an independent review on a different device.
+    const removed = new Set([...(a.undone[id] || []), ...(b.undone[id] || [])]);
+    if (removed.size) result.undone[id] = [...removed].sort((x, y) => x - y);
+    const left = removed.has(a.mem[id]?.lastReview) ? null : a;
+    const right = removed.has(b.mem[id]?.lastReview) ? null : b;
+    const lm = left?.mem[id], rm = right?.mem[id];
+    let rightWins = !lm && !!rm;
+    if (!!lm === !!rm) {
+      const order = (rm?.lastReview || 0) - (lm?.lastReview || 0)
+        || (rm?.reps || 0) - (lm?.reps || 0) || (rm?.s || 0) - (lm?.s || 0);
+      // Exact ties must converge regardless of which device initiates.
+      rightWins = order ? order > 0 :
+        JSON.stringify([rm, right?.answeredQs[id]]) > JSON.stringify([lm, left?.answeredQs[id]]);
+    }
+    const winner = rightWins ? right : left, other = rightWins ? left : right;
+    const m = winner?.mem[id];
+    const answer = winner?.answeredQs[id] || other?.answeredQs[id];
+    if (m) result.mem[id] = m;
+    if (answer) result.answeredQs[id] = answer;
+    if (!answer && (m ? m.reps >= 1 && m.state === "review" : left?.masteredCards[id] || right?.masteredCards[id])) {
+      result.masteredCards[id] = true;
+    }
+  }
+  result.misses = missedItems(result);
+  for (const day of union(a.dayDone, b.dayDone)) {
+    result.dayDone[day] = Math.max(a.dayDone[day] || 0, b.dayDone[day] || 0);
+  }
+  result.sessionsDone = Math.max(a.sessionsDone || 0, b.sessionsDone || 0);
+  for (const key of union(a.checklist, b.checklist)) {
+    result.checklist[key] = Boolean(a.checklist[key] || b.checklist[key]);
+  }
+  const delta = epoch(a.updatedAt) - epoch(b.updatedAt);
+  const recent = delta > 0 ? a : b;
+  for (const key of union(a.conceptWeak, b.conceptWeak)) {
+    const fallback = Math.max(a.conceptWeak[key] || 0, b.conceptWeak[key] || 0);
+    result.conceptWeak[key] = delta ? (recent.conceptWeak[key] ?? fallback) : fallback;
+  }
+  return result;
+}
+
+// Keep config, wrapper fields and unknown backup data out of study storage.
+// Only progress records from this deck can drive the UI or teacher report.
+const studyIds = new Set([...CARDS, ...QS].map(item => item.id));
+const concepts = new Set([...CARDS, ...QS].map(item => item.concept || "general"));
+function readProgress(raw) {
+  const validMap = value => value && typeof value === "object" && !Array.isArray(value);
+  const count = n => Number.isFinite(n) && n >= 0 ? n : 0;
+  if (!validMap(raw)) throw new Error("Invalid progress");
+  const out = { ...defaultState(), ...devicePrefs(raw), resetAt: epoch(raw.resetAt),
+    updatedAt: epoch(raw.updatedAt), sessionsDone: count(raw.sessionsDone) };
+  for (const key of ["mem", "answeredQs", "masteredCards", "conceptWeak", "dayDone", "checklist", "undone"]) {
+    if (raw[key] != null && !validMap(raw[key])) throw new Error("Invalid progress map");
+  }
+  for (const [id, m] of Object.entries(raw.mem || {})) {
+    if (!studyIds.has(id) || !validMap(m)) throw new Error("Unknown review");
+    out.mem[id] = normalizeMemEntry(m);
+  }
+  for (const [id, answer] of Object.entries(raw.answeredQs || {})) {
+    if (!studyIds.has(id) || !validMap(answer)) throw new Error("Unknown answer");
+    const picked = Array.isArray(answer.picked) ? answer.picked.filter(k => ["A","B","C","D"].includes(k)) : [];
+    out.answeredQs[id] = { score: count(answer.score), right: answer.right === true, picked };
+  }
+  for (const [id, stamps] of Object.entries(raw.undone || {})) {
+    if (studyIds.has(id) && Array.isArray(stamps)) out.undone[id] = stamps.filter(n => Number.isFinite(n) && n > 0);
+  }
+  for (const id of Object.keys(raw.masteredCards || {})) {
+    if (studyIds.has(id) && raw.masteredCards[id]) out.masteredCards[id] = true;
+  }
+  for (const key of concepts) {
+    if (raw.conceptWeak?.[key] != null) out.conceptWeak[key] = count(raw.conceptWeak[key]);
+  }
+  for (const [day, n] of Object.entries(raw.dayDone || {})) {
+    if (/^\d{4}-\d\d-\d\d$/.test(day)) out.dayDone[day] = count(n);
+  }
+  for (const [key, done] of Object.entries(raw.checklist || {})) {
+    if (/^[a-z][a-z0-9_-]{0,22}$/i.test(key) && !(key in Object.prototype)) out.checklist[key] = !!done;
+  }
+  if (Array.isArray(raw.lastSessionIds)) out.lastSessionIds = raw.lastSessionIds.filter(id => studyIds.has(id));
+  out.misses = missedItems(out);
+  if (!out.updatedAt) out.updatedAt = Math.max(out.resetAt, ...Object.values(out.mem).map(m => m.lastReview));
+  return out;
 }
 
 let state = (() => {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    const s = raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-    if (!s.mem) s.mem = {};
-    if (!s.conceptWeak) s.conceptWeak = {};
-    if (!Array.isArray(s.lastSessionIds)) s.lastSessionIds = [];
-    Object.keys(s.mem).forEach(k => { s.mem[k] = normalizeMemEntry(s.mem[k]); });
+    const s = raw ? readProgress(JSON.parse(raw)) : defaultState();
     Object.keys(s.masteredCards || {}).forEach(id => {
       if (!s.mem[id]) s.mem[id] = normalizeMemEntry({ reps: 1, s: 1.0, d: 4.8, state: "review", ivl: 1, dueAt: Date.now() + 86400000 });
     });
     Object.entries(s.answeredQs || {}).forEach(([id, v]) => {
       if (!s.mem[id] && v) s.mem[id] = normalizeMemEntry({ reps: v.right ? 1 : 0, s: v.right ? 1.0 : 0.3, d: v.right ? 4.8 : 6.2, state: v.right ? "review" : "relearning", lapses: v.right ? 0 : 1, dueAt: v.right ? Date.now() + 86400000 : Date.now() });
     });
+    s.misses = missedItems(s);
     return s;
   } catch (e) { return defaultState(); }
 })();
@@ -682,28 +863,32 @@ function idbSaveMirror(payload) {
     // Rolling 3-slot safety snapshot (changes every hour)
     const slot = "roll_" + (Math.floor(Date.now() / 3600000) % 3);
     st.put({ ts: Date.now(), state: payload }, slot);
+    db.close();
   }).catch(() => {});
 }
 function idbClearMirror() {
   idbOpen().then(db => {
     const tx = db.transaction(IDB_STORE, "readwrite");
     tx.objectStore(IDB_STORE).clear();
+    db.close();
   }).catch(() => {});
 }
-// Auto-recover on boot if localStorage is empty but IndexedDB has a saved state
-if (!localStorage.getItem(STORE_KEY)) {
-  idbOpen().then(db => {
-    const tx = db.transaction(IDB_STORE, "readonly");
-    const req = tx.objectStore(IDB_STORE).get("latest");
-    req.onsuccess = () => {
-      if (req.result && req.result.state && Object.keys(req.result.state.mem || {}).length > 0) {
-        state = { ...defaultState(), ...req.result.state };
-        Object.keys(state.mem).forEach(k => { state.mem[k] = normalizeMemEntry(state.mem[k]); });
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-        updateDashboard();
-      }
-    };
-  }).catch(() => {});
+// Recover the mirror before the first cloud pull. Never replace a reset or
+// an edit made while IndexedDB was opening.
+async function recoverMirror() {
+  try {
+    if (localStorage.getItem(STORE_KEY)) return;
+    const db = await idbOpen();
+    const snapshot = await new Promise((resolve, reject) => {
+      const req = db.transaction(IDB_STORE).objectStore(IDB_STORE).get("latest");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      db.close();
+    });
+    if (snapshot?.state && !localStorage.getItem(STORE_KEY)) {
+      applyMerged(readProgress(snapshot.state));
+    }
+  } catch { /* Local storage is still usable if the mirror is unavailable. */ }
 }
 
 /* =========================================================
@@ -804,8 +989,12 @@ CARDS.forEach(c => { ITEM_CONCEPT[c.id] = c.concept || "general"; });
 QS.forEach(q => { ITEM_CONCEPT[q.id] = q.concept || "general"; });
 
 function recordFSRS(id, grade) {
-  const next = fsrsComputeNext(state.mem[id], grade, Date.now(), true);
+  const last = Math.max(state.mem[id]?.lastReview || 0, state.resetAt, ...(state.undone[id] || []));
+  const next = fsrsComputeNext(state.mem[id], grade, Math.max(Date.now(), last + 1), true);
+  const history = document.getElementById("panel-quick").classList.contains("active") ? qHistory : pHistory;
+  if (history.at(-1)?.id === id) history.at(-1).reviewedAt = next.lastReview;
   state.mem[id] = next;
+  state.misses = missedItems(state);
   // Cross-redundancy linker: lapsing boosts sibling flashcards/quizzes in same concept cluster!
   const ck = ITEM_CONCEPT[id] || "general";
   if (grade === 1) {
@@ -842,7 +1031,7 @@ function repPips(id) {
   const empty = "○".repeat(3 - reps);
   const rNow = m && m.reps > 0 ? Math.round(fsrsR((Date.now() - (m.lastReview || Date.now())) / 86400000, m.s) * 100) : 0;
   const title = m ? `FSRS S=${m.s}d D=${m.d} R=${rNow}% (${reps}/3)` : "New card";
-  return `<span title="${title}" style="letter-spacing:1px; font-size:11px; color:${reps>=3?"var(--green)":"var(--teal-dark)"};">${full}<span style="opacity:0.35;">${empty}</span></span>`;
+  return `<span data-review-id="${esc(id)}" title="${esc(title)}" style="letter-spacing:1px; font-size:11px; color:${reps>=3?"var(--green)":"var(--teal-dark)"};">${full}<span style="opacity:0.35;">${empty}</span></span>`;
 }
 
 function domainBucket(domain = "") {
@@ -852,9 +1041,11 @@ function domainBucket(domain = "") {
   return "core";
 }
 
-function save() {
+function save(changed = true) {
+  if (changed) state.updatedAt = Math.max(Date.now(), state.updatedAt + 1, state.resetAt);
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   idbSaveMirror(state);
+  if (changed) changedProgress();
   updateDashboard();
 }
 
@@ -901,7 +1092,7 @@ function updateDashboard() {
   const daysLeft = Math.max(0, Math.ceil((EXAM_DATE - now) / 86400000));
   const elapsedDays = Math.min(STUDY_DAYS, Math.max(1, Math.floor((now - EXAM_START) / 86400000) + 1));
 
-  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left • v13`;
+  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left • v14`;
   document.getElementById("heroDayLabel").textContent = `Day ${elapsedDays} of ${STUDY_DAYS} • ${daysLeft} Days to Exam`;
 
   const p1Weight = P1_CARDS.reduce((acc, c) => acc + getMasteryWeight(c.id), 0);
@@ -1038,11 +1229,20 @@ let qCardFlipped = false;
 let qHistory = []; // Global undo stack for ANY card OR question inside Quick Session!
 
 function restoreActivity(h) {
+  // A newer remote review must survive a local Undo.
+  if (state.mem[h.id]?.lastReview !== h.reviewedAt) return;
+  (state.undone[h.id] ||= []).push(h.reviewedAt);
+  if (h.prevMastered) state.masteredCards[h.id] = true; else delete state.masteredCards[h.id];
+  if (h.prevAns === undefined) delete state.answeredQs[h.id]; else state.answeredQs[h.id] = h.prevAns;
+  if (h.prevMem === undefined) delete state.mem[h.id]; else state.mem[h.id] = h.prevMem;
+  state.misses = missedItems(state);
   const key = ITEM_CONCEPT[h.id];
   if (h.prevWeak === undefined) delete state.conceptWeak[key];
   else state.conceptWeak[key] = h.prevWeak;
-  if (h.prevDay === undefined) delete state.dayDone[h.day];
-  else state.dayDone[h.day] = h.prevDay;
+  if (state.dayDone[h.day] === (h.prevDay || 0) + 1) {
+    if (h.prevDay === undefined) delete state.dayDone[h.day];
+    else state.dayDone[h.day] = h.prevDay;
+  }
 }
 function pushQHistory(itemId) {
   qHistory.push({
@@ -1051,7 +1251,6 @@ function pushQHistory(itemId) {
     prevMastered: !!state.masteredCards[itemId],
     prevAns: state.answeredQs[itemId] ? JSON.parse(JSON.stringify(state.answeredQs[itemId])) : undefined,
     prevMem: state.mem[itemId] ? JSON.parse(JSON.stringify(state.mem[itemId])) : undefined,
-    prevMisses: [...state.misses],
     day: todayStr(),
     prevDay: state.dayDone[todayStr()],
     prevWeak: state.conceptWeak[ITEM_CONCEPT[itemId]],
@@ -1064,13 +1263,9 @@ function pushQHistory(itemId) {
 document.getElementById("qsUndoGlobalBtn").addEventListener("click", () => {
   if (!qHistory.length) return;
   const h = qHistory.pop();
-  if (h.prevMastered) state.masteredCards[h.id] = true; else delete state.masteredCards[h.id];
-  if (h.prevAns === undefined) delete state.answeredQs[h.id]; else state.answeredQs[h.id] = h.prevAns;
-  if (h.prevMem === undefined) delete state.mem[h.id]; else state.mem[h.id] = h.prevMem;
-  state.misses = h.prevMisses;
   restoreActivity(h);
   window.scrollTo(0, 0);
-  state.sessionsDone = h.prevSessions;
+  if (qSessionIdx >= qSession.length && state.sessionsDone === h.prevSessions + 1) state.sessionsDone = h.prevSessions;
   qSession.length = h.prevLen;
   qSessionScore = h.prevScore;
   qSessionIdx = h.idx;
@@ -1148,7 +1343,7 @@ function buildQuickSession(catchUp = false) {
   const hardPicks = pickInterleavedQs(nHard, q => (q.diff === "難" ? 20 : q.diff === "中" ? 10 : 0) + ((state.mem[q.id]?.reps || 0) === 1 ? 40 : 0));
 
   state.lastSessionIds = [...usedIds];
-  save();
+  save(false);
 
   qSession = [
     ...trapPicks.map(c => ({ stage: 0, label: "Stage 1/4 • Trap Rotation", badge: "b-coral", type: "card", mode: "easy", item: c })),
@@ -1292,7 +1487,7 @@ function renderCardWidget(container, card, mode, onNext) {
     e.stopPropagation();
     state.showPinyin = !pyOn;
     qCardFlipped = showBack;
-    save();
+    save(false);
     renderCardWidget(container, card, mode, onNext);
   });
   const enBtn = container.querySelector("#toggleCardEnBtn");
@@ -1300,7 +1495,7 @@ function renderCardWidget(container, card, mode, onNext) {
     e.stopPropagation();
     state.showEnGloss = !enOn;
     qCardFlipped = showBack;
-    save();
+    save(false);
     renderCardWidget(container, card, mode, onNext);
   });
   const fb = container.querySelector("#cardFlipBtn");
@@ -1381,14 +1576,14 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
   const qPyBtn = container.querySelector("#toggleQPyBtn");
   if (qPyBtn) qPyBtn.addEventListener("click", () => {
     state.showPinyin = !qPyBtn.classList.contains("on");
-    save();
+    save(false);
     qPyBtn.classList.toggle("on", state.showPinyin);
     container.querySelectorAll("[data-py='1']").forEach(el => el.classList.toggle("py-hidden", !state.showPinyin));
   });
   const qEnBtn = container.querySelector("#toggleQEnBtn");
   if (qEnBtn) qEnBtn.addEventListener("click", () => {
     state.showEnGloss = !qEnBtn.classList.contains("on");
-    save();
+    save(false);
     qEnBtn.classList.toggle("on", state.showEnGloss);
     container.querySelectorAll("[data-en='1']").forEach(el => el.classList.toggle("py-hidden", !state.showEnGloss));
   });
@@ -1437,11 +1632,6 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
     // Auto-FSRS grade using accuracy + skim speed (<45s exact = Easy 4; exact = Good 3; partial = Hard 2; miss = Again 1)
     const fsrsGrade = isExact ? (skimLeft >= 27 ? 4 : 3) : (pts >= 1.0 ? 2 : 1);
     const nextMem = recordFSRS(q.id, fsrsGrade);
-    if (isExact) {
-      state.misses = state.misses.filter(id => id !== q.id);
-    } else if (!state.misses.includes(q.id)) {
-      state.misses.unshift(q.id);
-    }
     logActivity(1);
     if (onScored) onScored(pts);
 
@@ -1486,7 +1676,6 @@ function pushPHistory(itemId) {
     prevMastered: !!state.masteredCards[itemId],
     prevAns: state.answeredQs[itemId] ? JSON.parse(JSON.stringify(state.answeredQs[itemId])) : undefined,
     prevMem: state.mem[itemId] ? JSON.parse(JSON.stringify(state.mem[itemId])) : undefined,
-    prevMisses: [...state.misses],
     day: todayStr(),
     prevDay: state.dayDone[todayStr()],
     prevWeak: state.conceptWeak[ITEM_CONCEPT[itemId]],
@@ -1496,10 +1685,6 @@ function pushPHistory(itemId) {
 function undoPractice() {
   if (!pHistory.length) return;
   const h = pHistory.pop();
-  if (h.prevMastered) state.masteredCards[h.id] = true; else delete state.masteredCards[h.id];
-  if (h.prevAns === undefined) delete state.answeredQs[h.id]; else state.answeredQs[h.id] = h.prevAns;
-  if (h.prevMem === undefined) delete state.mem[h.id]; else state.mem[h.id] = h.prevMem;
-  state.misses = h.prevMisses;
   restoreActivity(h);
   window.scrollTo(0, 0);
   document.getElementById("pracSearch").value = h.search;
@@ -1566,7 +1751,7 @@ function renderPractice() {
 
   let list = pracMode === "misses"
     ? [...new Set([...state.misses, ...QS.filter(q => state.mem[q.id] && state.mem[q.id].dueAt <= Date.now()).map(q => q.id)])]
-        .map(id => QS.find(q => q.id === id)).filter(Boolean)
+        .map(id => QS.find(q => q.id === id) || CARDS.find(card => card.id === id)).filter(Boolean)
     : QS.filter(q => {
         if (pracFilter !== "ALL") {
           if (pracFilter.startsWith("__bucket:")) {
@@ -1583,10 +1768,19 @@ function renderPractice() {
     return;
   }
   pracIdx = ((pracIdx % list.length) + list.length) % list.length;
-  stage.innerHTML = `<div class="card"><div class="study-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;"><span class="muted study-count">Q ${pracIdx+1} of ${list.length}</span><div style="display:flex; gap:8px; align-items:center;">${pHistory.length ? `<button class="undo-pill" id="pUndoBtn" type="button">↩ Undo</button>` : ""}<button class="small-link" id="qPrev" type="button">← Prev</button><button class="small-link" id="qNext" type="button">Skip →</button></div></div><div id="pInner"></div></div>`;
+  stage.innerHTML = `<div class="card"><div class="study-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;"><span class="muted study-count">${list[pracIdx].zh ? "Card" : "Q"} ${pracIdx+1} of ${list.length}</span><div style="display:flex; gap:8px; align-items:center;">${pHistory.length ? `<button class="undo-pill" id="pUndoBtn" type="button">↩ Undo</button>` : ""}<button class="small-link" id="qPrev" type="button">← Prev</button><button class="small-link" id="qNext" type="button">Skip →</button></div></div><div id="pInner"></div></div>`;
   if (stage.querySelector("#pUndoBtn")) stage.querySelector("#pUndoBtn").addEventListener("click", undoPractice);
-  stage.querySelector("#qPrev").addEventListener("click", () => { pracIdx--; renderPractice(); });
-  stage.querySelector("#qNext").addEventListener("click", () => { pracIdx++; renderPractice(); });
+  stage.querySelector("#qPrev").addEventListener("click", () => { pracIdx--; qCardFlipped = false; renderPractice(); });
+  stage.querySelector("#qNext").addEventListener("click", () => { pracIdx++; qCardFlipped = false; renderPractice(); });
+  if (list[pracIdx].zh) {
+    const card = list[pracIdx];
+    renderCardWidget(stage.querySelector("#pInner"), card, "easy", () => {
+      qCardFlipped = false;
+      if (state.misses.includes(card.id)) pracIdx++;
+      renderPractice();
+    });
+    return;
+  }
   renderQuizWidget(stage.querySelector("#pInner"), list[pracIdx], pracMode === "hard", null, () => {
     // A corrected item disappears from Miss & Due, shifting the next item into its slot.
     if (pracMode !== "misses" || state.misses.includes(list[pracIdx].id)) pracIdx++;
@@ -1653,7 +1847,7 @@ document.getElementById("copyTeacherBtn").addEventListener("click", () => {
     .map(([id, m]) => `${id} (${m.lapses} misses)`).join(", ") || "None";
   const p1Locked = P1_CARDS.filter(c => (state.mem[c.id]?.reps || 0) >= 3).length;
   const report = [
-    `AIATCL 2.0 Progress Snapshot (${todayStr()} | App v13 FSRS)`,
+    `AIATCL 2.0 Progress Snapshot (${todayStr()} | App v14 FSRS)`,
     `Overall Pace: ${document.getElementById("paceText").textContent} | Pred Jan 9 Score: ${document.getElementById("statPred").textContent} | Due Now: ${document.getElementById("statDue").textContent} | Streak: ${calcStreak()}d | Sessions: ${state.sessionsDone || 0}`,
     `P1 Cards: ${p1Locked}/${P1_CARDS.length} locked | ZH Qs Seen: ${Object.keys(state.answeredQs).length}/${QS.length}`,
     `Weak Concept Clusters: ${Object.entries(state.conceptWeak || {}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}(${v})`).join(", ") || "None yet"}`,
@@ -1673,7 +1867,7 @@ document.getElementById("copyTeacherBtn").addEventListener("click", () => {
 });
 
 document.getElementById("exportProgBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ appVersion: "v13-fsrs", exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ appVersion: "v14", exportedAt: new Date().toISOString(), state: readProgress(state) }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `aiatcl_progress_latest.json`;
@@ -1688,8 +1882,10 @@ document.getElementById("importProgInput").addEventListener("change", (e) => {
     try {
       const parsed = JSON.parse(String(r.result || "{}"));
       if (parsed.state) {
-        qSession = []; qHistory = []; pHistory = []; qCardFlipped = false;
-        state = { ...defaultState(), ...parsed.state };
+        const restored = readProgress(parsed.state);
+        restored.resetAt = Math.max(restored.resetAt, state.resetAt);
+        clearStudySession();
+        state = restored;
         save();
         renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
         renderCheckGroup("timelineList", TIMELINE_ITEMS);
@@ -1700,12 +1896,10 @@ document.getElementById("importProgInput").addEventListener("change", (e) => {
   r.readAsText(f, "UTF-8");
 });
 document.getElementById("resetProgBtn").addEventListener("click", () => {
-  if (!confirm("Reset all FSRS memory, scores, and streak to zero?")) return;
-  state = defaultState();
-  qCardFlipped = false;
-  qSession = [];
-  qHistory = [];
-  pHistory = [];
+  const scope = syncConfig() ? " A sync will also clear older progress on your other devices." : "";
+  if (!confirm("Reset all FSRS memory, scores, and streak to zero?" + scope)) return;
+  state = { ...defaultState(), ...devicePrefs(state), resetAt: Math.max(Date.now(), state.updatedAt + 1, state.resetAt + 1) };
+  clearStudySession();
   idbClearMirror();
   save();
   renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
@@ -1726,16 +1920,285 @@ document.getElementById("pwaRefreshBtn").addEventListener("click", async () => {
 });
 
 updateDashboard();
+const recovery = recoverMirror();
+
+/* GitHub sync. Only this browser's config key contains credentials.
+   The delivery receipt stores no device name, token, URL or Gist ID. */
+const SYNC_KEY = "aiatcl_sync_cfg_v1";
+const RECEIPT_KEY = "aiatcl_sync_status_v1";
+const SYNC_FILE = "aiatcl_progress.json";
+const SYNC_SCHEMA = "aiatcl_fsrs_sync_v1";
+const byId = id => document.getElementById(id);
+
+function readSetting(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+function syncConfig() {
+  const c = readSetting(SYNC_KEY);
+  if (!c || !/^[0-9a-f]{32}$/i.test(c.gistId) || typeof c.token !== "string" || !c.token) return null;
+  return { gistId: c.gistId, token: c.token, deviceName: c.deviceName || "This device", autoSync: c.autoSync !== false };
+}
+function loadReceipt() {
+  const saved = readSetting(RECEIPT_KEY);
+  return { last: epoch(saved?.last), dirty: !!saved?.dirty,
+    queued: ["push", "pull"].includes(saved?.queued) ? saved.queued : "" };
+}
+let receipt = loadReceipt();
+let syncTimer, activeSync = null, revision = 0;
+let syncMessage = "", syncError = false;
+function saveReceipt() {
+  try { localStorage.setItem(RECEIPT_KEY, JSON.stringify(receipt)); } catch {}
+}
+function syncDisplay(message = syncMessage, error = syncError) {
+  syncMessage = message;
+  syncError = error;
+  const cfg = syncConfig();
+  const mode = !cfg ? "setup" : activeSync ? "busy" : !navigator.onLine ? "offline" : error ? "error" : "ready";
+  const labels = { setup: "☁️ Setup", ready: "☁️ Sync", busy: "⏳ Syncing…", offline: "🟠 Offline", error: "⚠️ Sync Err" };
+  byId("syncPill").dataset.mode = mode;
+  byId("syncPill").firstElementChild.textContent = labels[mode];
+  for (const id of ["syncNow", "syncLoad", "syncPill", "syncSave"]) byId(id).disabled = !!activeSync;
+  byId("syncDisconnect").disabled = !cfg;
+  byId("syncStatus").textContent = mode === "busy" ? "Checking GitHub…" :
+    mode === "offline" ? (receipt.dirty || receipt.queued ? "Offline · Changes saved here. Sync pending." : "Offline · Saved on this device.") :
+    message || (cfg ? "Ready to sync." : "Saved on this device. Set up sync to share progress.");
+  byId("syncLast").textContent = !cfg ? "" : receipt.last ?
+    "Last synced " + new Date(receipt.last).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Not synced yet";
+}
+function syncFields() {
+  const cfg = syncConfig();
+  // Never refill either secret from storage into the page.
+  byId("syncGist").value = byId("syncToken").value = "";
+  byId("syncGist").placeholder = cfg ? "Saved · leave blank to keep" : "32-char Secret Gist ID";
+  byId("syncToken").placeholder = cfg ? "Saved · leave blank to keep" : "ghp_... (gist scope only)";
+  byId("syncDevice").value = cfg?.deviceName || "";
+  byId("syncAuto").checked = cfg?.autoSync !== false;
+}
+function showSetup() {
+  switchTab("today");
+  byId("syncSetup").open = true;
+  byId("syncCard").scrollIntoView({ block: "start", behavior: "instant" });
+}
+function changedProgress() {
+  revision++;
+  const cfg = syncConfig();
+  if (!cfg) return;
+  receipt.dirty = true;
+  saveReceipt();
+  if (cfg.autoSync) {
+    clearTimeout(syncTimer);
+    if (navigator.onLine) syncTimer = setTimeout(() => runSync(true), 4000);
+  }
+  if (!syncError) syncDisplay(cfg.autoSync ? "Saved here · Sync pending." : "Saved here · Tap Sync Now to upload.");
+}
+
+class SyncNotice extends Error {}
+async function gistRequest(cfg, signal, payload) {
+  const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + cfg.token };
+  const options = { method: "GET", headers, cache: "no-store", credentials: "omit",
+    referrerPolicy: "no-referrer", redirect: "error", signal };
+  if (payload) {
+    options.method = "PATCH";
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify({ files: { [SYNC_FILE]: { content: JSON.stringify(payload) } } });
+  }
+  const response = await fetch("https://api.github.com/gists/" + cfg.gistId, options);
+  if (!response.ok) {
+    const messages = {
+      401: "401 · Check or replace the GitHub token.",
+      403: "403 · Check Gist permissions or try again later.",
+      404: "404 · Check the secret Gist ID and token access.",
+      409: "Gist changed. Tap Sync Now to merge again.",
+      422: "GitHub rejected the update. Check Gist access.",
+      429: "GitHub rate limit. Try again later."
+    };
+    throw new SyncNotice(messages[response.status] || "GitHub unavailable. Try again later.");
+  }
+  if (payload) return;
+  const gist = await response.json();
+  if (gist.public !== false) throw new SyncNotice("Sync blocked. Use a secret Gist.");
+  if (!gist.files || gist.truncated) throw new SyncNotice("Incomplete Gist. No changes made.");
+  const file = gist.files[SYNC_FILE];
+  if (!file) return null; // First sync creates the target file in an existing secret Gist.
+  if (file.truncated || typeof file.content !== "string") throw new SyncNotice("Incomplete progress file. Sync stopped.");
+  try {
+    const data = JSON.parse(file.content.trim() || "{}");
+    if (data && !Array.isArray(data) && typeof data === "object" && !Object.keys(data).length) return null;
+    if (data.schema !== SYNC_SCHEMA || !data.state) throw new Error();
+    const remote = readProgress(data.state);
+    remote.updatedAt = epoch(data.state.updatedAt) || epoch(data.updatedAt) || remote.updatedAt;
+    remote.resetAt = Math.max(remote.resetAt, epoch(data.resetAt));
+    return remote;
+  } catch {
+    throw new SyncNotice("Unrecognized progress file. Nothing was overwritten.");
+  }
+}
+
+function clearStudySession() {
+  qSession = []; qHistory = []; pHistory = []; qCardFlipped = false;
+  pracIdx = qSessionIdx = qSessionScore = qSessionTotalPts = 0;
+  byId("qsBody").replaceChildren();
+  byId("pracStage").replaceChildren();
+}
+function applyMerged(next) {
+  const wasReset = next.resetAt > state.resetAt;
+  state = next;
+  if (wasReset) {
+    clearStudySession();
+    idbClearMirror();
+  }
+  save(false);
+  renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
+  renderCheckGroup("timelineList", TIMELINE_ITEMS);
+  const panel = document.querySelector(".panel.active");
+  if (wasReset && panel.id === "panel-quick") buildQuickSession(false);
+  if (panel.id === "panel-practice" && (wasReset || (pracMode === "misses" &&
+      !panel.querySelector("input:checked, .feedback, .fsrs-grid")))) renderPractice();
+  // Refresh progress, without replacing a live quiz, its timer or a flipped card.
+  for (const el of document.querySelectorAll("[data-review-id]")) {
+    const id = el.dataset.reviewId;
+    const grid = el.closest(".flash-stage")?.parentElement?.querySelector(".fsrs-grid");
+    el.outerHTML = repPips(id);
+    if (grid) grid.querySelectorAll("[data-grade]").forEach(button => {
+      button.querySelector(".fsrs-ivl").textContent =
+        formatIvl(fsrsComputeNext(state.mem[id], Number(button.dataset.grade), Date.now(), false).ivl);
+    });
+  }
+}
+
+// One request chain at a time. Read the live state AFTER GET so taps during
+// a slow download are included. A newer edit during PATCH keeps its dirty flag.
+async function runSync(push, manual = false) {
+  const cfg = syncConfig();
+  if (!cfg) { if (manual) showSetup(); return; }
+  if (!manual && !cfg.autoSync) return;
+  if (activeSync) {
+    if (push) activeSync.followUp = true;
+    return;
+  }
+  if (push) clearTimeout(syncTimer);
+  if (manual && (push || !receipt.queued)) {
+    receipt.queued = push ? "push" : "pull";
+    saveReceipt();
+  }
+  if (!navigator.onLine) { syncDisplay(); return; }
+  const task = new AbortController();
+  activeSync = task;
+  const timeout = setTimeout(() => task.abort(), 25000);
+  syncDisplay();
+  let message, failed = false;
+  try {
+    await recovery;
+    if (activeSync !== task) return;
+    const remote = await gistRequest(cfg, task.signal);
+    if (activeSync !== task) return;
+    if (remote) applyMerged(mergeSyncStates(state, remote));
+    if (push) {
+      const sending = revision;
+      const payload = { schema: SYNC_SCHEMA, appVersion: "v14", updatedAt: new Date().toISOString(),
+        resetAt: state.resetAt, device: cfg.deviceName, state: readProgress(state) };
+      await gistRequest(cfg, task.signal, payload);
+      if (activeSync !== task) return;
+      if (sending === revision) receipt.dirty = false;
+      message = receipt.dirty ? "Synced · New edits pending." : "Progress synced.";
+    } else {
+      message = remote ? "Latest progress merged." : "Empty Gist. Tap Sync Now to upload.";
+      if (receipt.dirty) message += " Local changes pending.";
+    }
+    if (push || receipt.queued === "pull") receipt.queued = "";
+    if (remote || push) receipt.last = Date.now();
+    saveReceipt();
+  } catch (err) {
+    failed = true;
+    if (err instanceof SyncNotice) {
+      // A rejected manual request must not replay on every startup.
+      receipt.queued = "";
+      saveReceipt();
+    }
+    message = err instanceof SyncNotice ? err.message : "Connection failed. Progress saved here. Try again.";
+  } finally {
+    clearTimeout(timeout);
+    if (activeSync === task) {
+      activeSync = null;
+      syncDisplay(message, failed);
+      if (task.followUp && receipt.dirty && !failed) runSync(true);
+    }
+  }
+}
+function resumeSync() {
+  const cfg = syncConfig();
+  if (!cfg || activeSync) return;
+  if (receipt.queued) runSync(receipt.queued === "push" || (cfg.autoSync && receipt.dirty), true);
+  else if (cfg.autoSync) runSync(receipt.dirty);
+  else syncDisplay();
+}
+function stopSync() {
+  clearTimeout(syncTimer);
+  activeSync?.abort();
+  activeSync = null;
+}
+byId("syncSave").addEventListener("click", () => {
+  const old = syncConfig();
+  const gistId = byId("syncGist").value.trim() || old?.gistId;
+  const token = byId("syncToken").value.trim() || old?.token;
+  const deviceName = byId("syncDevice").value.trim() || "This device";
+  const autoSync = byId("syncAuto").checked;
+  if (!/^[0-9a-f]{32}$/i.test(gistId) || !token || /\s/.test(token)) {
+    syncDisplay("Enter the 32-character Gist ID and a GitHub token.", true);
+    return;
+  }
+  if (!/^[\p{L}\d ._-]{1,24}$/u.test(deviceName) || deviceName.includes(token) || /^(ghp_|github_pat_)/i.test(deviceName)) {
+    syncDisplay("Use a short device label, such as iPhone.", true);
+    return;
+  }
+  try {
+    localStorage.setItem(SYNC_KEY, JSON.stringify({ gistId, token, deviceName, autoSync }));
+  } catch { syncDisplay("Storage unavailable. Sync settings could not be saved.", true); return; }
+  if (old?.gistId !== gistId) receipt = { last: 0, dirty: false, queued: "" };
+  syncFields();
+  byId("syncCard").scrollIntoView({ block: "start" });
+  runSync(true, true);
+});
+byId("syncDisconnect").addEventListener("click", () => {
+  stopSync();
+  localStorage.removeItem(SYNC_KEY);
+  localStorage.removeItem(RECEIPT_KEY);
+  receipt = loadReceipt();
+  syncFields();
+  syncDisplay("Disconnected. Your study progress is still here.", false);
+});
+byId("syncPill").addEventListener("click", () => runSync(true, true));
+byId("syncNow").addEventListener("click", () => runSync(true, true));
+byId("syncLoad").addEventListener("click", () => runSync(false, true));
+window.addEventListener("offline", () => syncDisplay());
+window.addEventListener("online", resumeSync);
+window.addEventListener("storage", event => {
+  if (event.key === SYNC_KEY || event.key === null) {
+    stopSync();
+    receipt = loadReceipt();
+    syncFields();
+    syncDisplay("", false);
+  }
+});
+syncFields();
+syncDisplay();
+recovery.then(resumeSync);
 </script>
 
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(()=>{});}</script>
 <script>
-if (navigator.onLine) {
+// Stop lazy CJK font downloads when a live session goes offline.
+function loadStudyFonts() {
+  if (!navigator.onLine || document.getElementById("studyFonts")) return;
   const fonts = document.createElement("link");
+  fonts.id = "studyFonts";
   fonts.rel = "stylesheet";
   fonts.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap";
   document.head.appendChild(fonts);
 }
+window.addEventListener("offline", () => document.getElementById("studyFonts")?.remove());
+window.addEventListener("online", loadStudyFonts);
+loadStudyFonts();
 </script>
 </body>
 </html>

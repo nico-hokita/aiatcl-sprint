@@ -1,0 +1,8 @@
+{
+  "name": "AIATCL 2.0 Sprint Studio",
+  "short_name": "AIATCL Sprint",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#0D9488"
+}

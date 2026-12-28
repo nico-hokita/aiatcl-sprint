@@ -489,11 +489,11 @@
   <!-- TAB 2: QUICK LEARNING SESSION (Balanced 4-stage flow) -->
   <section class="panel" id="panel-quick">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <span class="badge b-teal" id="qsStageBadge">Stage 1 of 4 • Warmup (2m)</span>
-        <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <span class="badge b-teal" id="qsStageBadge" style="flex:1 1 auto; min-width:0;">Stage 1/4 • Warmup</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
           <button class="undo-pill" id="qsUndoGlobalBtn" type="button" style="display:none;">↩ Undo</button>
-          <span class="muted" id="qsCount">1 / 12</span>
+          <span class="muted" id="qsCount" style="white-space:nowrap;">1 / 11</span>
         </div>
       </div>
       <div class="stepper" id="qsStepper">
@@ -775,7 +775,7 @@ function updateDashboard() {
       const seen = group.filter(q => !!state.mem[q.id]).length;
       const pct = group.length ? Math.round((group.reduce((a, q) => a + getMasteryWeight(q.id), 0) / group.length) * 100) : 0;
       return `<button class="cat-btn" data-cat-filter="${cm.filter}" type="button">
-        <div class="cat-top"><span>${cm.label}</span><span style="color:${cm.color};">${pct}% • ${locked}/${group.length} locked (${seen} seen)</span></div>
+        <div class="cat-top" style="gap:8px;"><span>${cm.label}</span><span style="color:${cm.color}; white-space:nowrap; flex-shrink:0;">${pct}% • ${locked}/${group.length}</span></div>
         <div class="cat-track"><div class="cat-fill" style="width:${pct}%; background:${cm.color};"></div></div>
       </button>`;
     }).join("");
@@ -923,10 +923,10 @@ function buildQuickSession(catchUp = false) {
   save();
 
   qSession = [
-    ...trapPicks.map(c => ({ stage: 0, label: "Stage 1 of 4 • Trap Rotation (2m)", badge: "b-coral", type: "card", mode: "easy", item: c })),
-    ...easyPicks.map(c => ({ stage: 1, label: "Stage 2 of 4 • Spaced ZH Keywords (4m)", badge: "b-teal", type: "card", mode: "easy", item: c })),
-    ...interPicks.map(q => ({ stage: 2, label: "Stage 3 of 4 • Interleaved Multi-Select (5m)", badge: "b-sky", type: "quiz", mode: "interactive", item: q })),
-    ...hardPicks.map(q => ({ stage: 3, label: "Stage 4 of 4 • Hard Recall Check (4m)", badge: "b-amber", type: "quiz", mode: "hard", item: q })),
+    ...trapPicks.map(c => ({ stage: 0, label: "Stage 1/4 • Trap Rotation", badge: "b-coral", type: "card", mode: "easy", item: c })),
+    ...easyPicks.map(c => ({ stage: 1, label: "Stage 2/4 • ZH Keywords", badge: "b-teal", type: "card", mode: "easy", item: c })),
+    ...interPicks.map(q => ({ stage: 2, label: "Stage 3/4 • Multi-Select", badge: "b-sky", type: "quiz", mode: "interactive", item: q })),
+    ...hardPicks.map(q => ({ stage: 3, label: "Stage 4/4 • Hard Speed", badge: "b-amber", type: "quiz", mode: "hard", item: q })),
   ];
   qSessionIdx = 0;
   qSessionScore = 0;

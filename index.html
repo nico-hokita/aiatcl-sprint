@@ -567,7 +567,8 @@
     </div>
   </section>
   <div style="text-align:center; padding:14px 8px 6px; font-size:11.5px; color:var(--muted);">
-    AIATCL 2.0 Sprint Studio • <strong>Build v12.1 (FSRS)</strong> • Dual-Saved (Local + IndexedDB)
+    AIATCL 2.0 Sprint Studio • <strong>Build v12.2 (FSRS)</strong> • Dual-Saved
+    <button class="small-link" id="pwaRefreshBtn" type="button" style="margin-left:6px; font-size:11.5px;">🔄 Update App</button>
   </div>
 </main>
 
@@ -887,7 +888,7 @@ function updateDashboard() {
   const daysLeft = Math.max(0, Math.ceil((EXAM_DATE - now) / 86400000));
   const elapsedDays = Math.min(STUDY_DAYS, Math.max(1, Math.floor((now - EXAM_START) / 86400000) + 1));
 
-  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left • v12.1`;
+  document.getElementById("topCountdown").textContent = `Jan 9, 2027 • ${daysLeft}d left • v12.2`;
   document.getElementById("heroDayLabel").textContent = `Day ${elapsedDays} of ${STUDY_DAYS} • ${daysLeft} Days to Exam`;
 
   const p1Weight = P1_CARDS.reduce((acc, c) => acc + getMasteryWeight(c.id), 0);
@@ -1680,6 +1681,22 @@ document.getElementById("resetProgBtn").addEventListener("click", () => {
   renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
   renderCheckGroup("timelineList", TIMELINE_ITEMS);
   alert("Progress reset to 0%!");
+});
+document.getElementById("pwaRefreshBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("pwaRefreshBtn");
+  btn.textContent = "⏳ Updating…";
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ("caches" in window) {
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  // Progress in localStorage + IndexedDB is untouched — reload latest HTML cleanly!
+  location.replace(location.pathname + "?u=" + Date.now());
 });
 
 updateDashboard();

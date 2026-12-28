@@ -342,6 +342,16 @@
     font-size: 12.5px; font-weight: 800; color: var(--teal-dark);
     background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;
   }
+  .toggle-pill {
+    font-family: inherit; font-size: 12px; font-weight: 800;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--muted);
+    cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .toggle-pill.on {
+    background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal);
+  }
+  .toggle-pill:active { transform: scale(0.96); }
   .muted { color: var(--muted); font-size: 13px; font-weight: 600; }
   .trap-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -1005,9 +1015,9 @@ function renderCardWidget(container, card, mode, onNext) {
     <div class="flash-stage" id="cardStage">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
         <span class="badge ${badgeCls}">${card.p} • ${badgeLbl} ${repPips(card.id)}</span>
-        <div style="display:flex; gap:10px; align-items:center;">
-          ${card.py ? `<button class="small-link" id="togglePyBtn" type="button">${pyOn ? "Hide Pinyin" : "Show Pinyin"}</button>` : ""}
-          <button class="small-link" id="toggleCardEnBtn" type="button">${enOn ? "Hide EN" : "Show EN"}</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${card.py ? `<button class="toggle-pill ${pyOn ? "on" : ""}" id="togglePyBtn" type="button">拼 Pinyin</button>` : ""}
+          <button class="toggle-pill ${enOn ? "on" : ""}" id="toggleCardEnBtn" type="button">EN</button>
         </div>
       </div>
       <div class="flash-zh" style="font-size:${flashZhSize};">${highlightTraps(card.zh, card.kind === "trap")}</div>
@@ -1094,12 +1104,13 @@ function scoreMultiSelect(picked, expected) {
 
 function renderQuizWidget(container, q, isHard, onScored, onNext) {
   const passage = q.passageId && PASSAGES[q.passageId] ? PASSAGES[q.passageId] : null;
-  const hlOn = !isHard && state.showTrapHL;
+  const hlOn = !isHard; // Auto-highlight real trap words in Interactive mode; off in Hard mode
   const pyOn = !!state.showPinyin;
   const enOn = !!state.showEnGloss;
   const pyCls = pyOn ? "py-line" : "py-line py-hidden";
   const optEntries = Object.entries(q.opts || {});
-  const multiHint = q.ans.length > 1 ? `Multi-select (${q.ans.length} correct)` : "Pick best answer (treat A–D as T/F)";
+  const multiHint = q.ans.length > 1 ? `Multi-select (${q.ans.length} correct)` : "Pick best answer (A–D T/F)";
+  const hasTrap = hlOn && TRAP_WORDS.some(w => (q.q + " " + Object.values(q.opts || {}).join(" ")).includes(w));
 
   if (window._skimTimer) { clearInterval(window._skimTimer); window._skimTimer = null; }
   let skimLeft = 72; // Real exam pace: 60 min / 50 Qs = 72 sec/question
@@ -1109,11 +1120,11 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span class="badge ${isHard ? "b-amber" : "b-sky"}">${esc(q.domain)} • ${isHard ? "Hard ZH" : multiHint} ${repPips(q.id)}</span>
         <span class="badge b-teal" id="skimPill" title="Real exam pace: 72 seconds per question">⏱ 72s</span>
+        ${hasTrap ? `<span class="badge b-amber">⚠️ Trap inside</span>` : ""}
       </div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button class="small-link" id="toggleQPyBtn" type="button">${pyOn ? "Hide Pinyin" : "Show Pinyin"}</button>
-        <button class="small-link" id="toggleQEnBtn" type="button">${enOn ? "Hide EN Gloss" : "EN Gloss"}</button>
-        ${!isHard ? `<button class="small-link" id="toggleHlBtn" type="button">${hlOn ? "Hide traps" : "Highlight traps"}</button>` : `<span class="badge b-coral">No hints</span>`}
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="toggle-pill ${pyOn ? "on" : ""}" id="toggleQPyBtn" type="button">拼 Pinyin</button>
+        <button class="toggle-pill ${enOn ? "on" : ""}" id="toggleQEnBtn" type="button">EN</button>
       </div>
     </div>
     ${passage && !isHard ? `<div class="passage-box" style="margin-top:10px;"><strong>${esc(passage.title)}:</strong> ${esc(passage.text)}${passage.textPy ? `<div class="${pyCls}" data-py="1" style="color:#0369A1;">${esc(passage.textPy)}</div>` : ""}${passage.textEn ? `<div class="en-gloss-box ${enOn ? "" : "py-hidden"}" data-en="1" style="margin-top:6px; background:rgba(255,255,255,0.65);"><strong>${esc(passage.titleEn || "Passage (EN)")}:</strong> ${esc(passage.textEn)}</div>` : ""}</div>` : ""}
@@ -1135,22 +1146,15 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
   if (qPyBtn) qPyBtn.addEventListener("click", () => {
     state.showPinyin = !state.showPinyin;
     save();
-    qPyBtn.textContent = state.showPinyin ? "Hide Pinyin" : "Show Pinyin";
+    qPyBtn.classList.toggle("on", state.showPinyin);
     container.querySelectorAll("[data-py='1']").forEach(el => el.classList.toggle("py-hidden", !state.showPinyin));
   });
   const qEnBtn = container.querySelector("#toggleQEnBtn");
   if (qEnBtn) qEnBtn.addEventListener("click", () => {
     state.showEnGloss = !state.showEnGloss;
     save();
-    qEnBtn.textContent = state.showEnGloss ? "Hide EN Gloss" : "EN Gloss";
+    qEnBtn.classList.toggle("on", state.showEnGloss);
     container.querySelectorAll("[data-en='1']").forEach(el => el.classList.toggle("py-hidden", !state.showEnGloss));
-  });
-
-  const th = container.querySelector("#toggleHlBtn");
-  if (th) th.addEventListener("click", () => {
-    state.showTrapHL = !state.showTrapHL;
-    save();
-    renderQuizWidget(container, q, isHard, onScored, onNext);
   });
 
   // Start calm 72s exam-pace skim countdown

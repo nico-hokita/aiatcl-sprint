@@ -10,7 +10,7 @@
 <title>AIATCL 2.0 Sprint Studio — Bright Mobile Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #FAF8F3;
@@ -49,8 +49,11 @@
     margin: 0; padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Nunito", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.5;
+    font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
@@ -76,12 +79,12 @@
     display: grid; place-items: center;
     box-shadow: 0 4px 10px rgba(13,148,136,0.28);
   }
-  .brand-title { font-size: 15px; font-weight: 900; line-height: 1.15; }
-  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
   .pace-chip {
-    font-size: 12px; font-weight: 800;
-    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px;
     white-space: nowrap;
   }
   .pace-ahead { background: var(--green-soft); color: var(--green); }
@@ -132,16 +135,16 @@
     pointer-events: none;
   }
   .hero-kicker {
-    font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
     text-transform: uppercase; opacity: 0.92;
   }
-  .hero h1 { margin: 4px 0 6px; font-size: 24px; font-weight: 900; line-height: 1.2; }
-  .hero p { margin: 0 0 16px; font-size: 14px; opacity: 0.95; font-weight: 600; }
+  .hero h1 { margin: 4px 0 6px; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .hero p { margin: 0 0 16px; font-size: 14.5px; opacity: 0.95; font-weight: 400; line-height: 1.55; }
 
   .cta-btn {
     width: 100%; border: none; border-radius: 16px;
-    padding: 15px 18px;
-    font-family: inherit; font-size: 16px; font-weight: 900;
+    padding: 14px 18px;
+    font-family: inherit; font-size: 15.5px; font-weight: 700;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform 0.1s ease, box-shadow 0.15s ease;
@@ -154,8 +157,8 @@
 
   /* Progress meter */
   .meter-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .meter-label { font-size: 13px; font-weight: 800; }
-  .meter-val { font-size: 13px; font-weight: 800; color: var(--teal-dark); }
+  .meter-label { font-size: 13.5px; font-weight: 600; }
+  .meter-val { font-size: 13px; font-weight: 600; color: var(--teal-dark); }
   .bar-track {
     position: relative; height: 12px; border-radius: 999px;
     background: var(--surface-soft); overflow: hidden;
@@ -176,8 +179,8 @@
     background: var(--surface-soft); border-radius: var(--radius-sm);
     padding: 12px 10px; text-align: center;
   }
-  .stat-num { font-size: 20px; font-weight: 900; line-height: 1.1; }
-  .stat-lbl { font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+  .stat-num { font-size: 19px; font-weight: 700; line-height: 1.15; }
+  .stat-lbl { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
 
   /* Quick mode pills */
   .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
@@ -190,8 +193,8 @@
   .mode-tile:active { transform: scale(0.98); }
   .mode-tile:hover { border-color: var(--teal); }
   .mode-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
-  .mode-name { font-size: 14px; font-weight: 900; color: var(--text); }
-  .mode-desc { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .mode-name { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .mode-desc { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 
   /* Quick Session Stepper */
   .stepper { display: flex; gap: 6px; margin-bottom: 14px; }
@@ -204,7 +207,7 @@
 
   .badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 12px; font-weight: 800;
+    font-size: 12px; font-weight: 600;
     padding: 4px 10px; border-radius: 999px;
   }
   .b-teal { background: var(--teal-soft); color: var(--teal-dark); }
@@ -217,9 +220,9 @@
   /* Flashcard stage */
   .flash-stage {
     background: var(--surface);
-    border: 2px solid var(--border);
-    border-radius: 22px;
-    padding: 22px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px;
     min-height: 220px;
     display: flex; flex-direction: column; justify-content: space-between;
     box-shadow: var(--shadow);
@@ -227,20 +230,20 @@
     user-select: none;
   }
   .flash-zh {
-    font-size: 26px; font-weight: 900; line-height: 1.35;
-    color: var(--text); text-align: center; margin: 14px 0 8px;
-    font-family: "Noto Sans TC", "Nunito", sans-serif;
+    font-size: 21px; font-weight: 600; line-height: 1.5;
+    color: var(--text); text-align: center; margin: 14px 0 6px;
+    font-family: "Noto Sans TC", "Inter", -apple-system, sans-serif;
   }
-  .flash-sub { font-size: 14px; color: var(--muted); text-align: center; font-weight: 700; }
+  .flash-sub { font-size: 13.5px; color: var(--muted); text-align: center; font-weight: 400; line-height: 1.5; }
   .flash-back-box {
     margin-top: 14px; padding-top: 14px;
-    border-top: 2px dashed var(--border);
-    font-size: 14px;
+    border-top: 1.5px dashed var(--border);
+    font-size: 15px; font-weight: 400; line-height: 1.6;
   }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 100%; }
-  .btn-row .cta-btn { width: auto; flex: 1 1 0; min-width: 0; padding: 12px 14px; font-size: 14px; border-radius: 14px; }
+  .btn-row .cta-btn { width: auto; flex: 1 1 0; min-width: 0; padding: 12px 14px; font-size: 14.5px; font-weight: 600; border-radius: 14px; }
   .undo-pill {
-    font-family: inherit; font-size: 12px; font-weight: 800;
+    font-family: inherit; font-size: 12px; font-weight: 600;
     padding: 5px 10px; border-radius: 999px;
     border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text);
     cursor: pointer; white-space: nowrap;
@@ -249,41 +252,41 @@
 
   /* Quiz options */
   .q-stem {
-    font-size: 17px; font-weight: 800; line-height: 1.5;
-    margin: 10px 0 12px;
-    font-family: "Noto Sans TC", "Nunito", sans-serif;
+    font-size: 17px; font-weight: 600; line-height: 1.6;
+    margin: 12px 0 14px;
+    font-family: "Noto Sans TC", "Inter", -apple-system, sans-serif;
   }
   .opt-item {
     display: flex; align-items: flex-start; gap: 10px;
-    padding: 13px 14px; margin-bottom: 8px;
-    border: 2px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 9px;
+    border: 1.5px solid var(--border); border-radius: 14px;
     background: var(--bg); cursor: pointer;
-    font-size: 14px; font-weight: 700;
+    font-size: 15px; font-weight: 400; line-height: 1.55;
     transition: border-color 0.12s, background 0.12s;
   }
-  .opt-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; }
+  .opt-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--teal); flex-shrink: 0; }
   .opt-item.picked { border-color: var(--teal); background: var(--teal-soft); }
   .opt-item.right { border-color: var(--green); background: var(--green-soft); }
   .opt-item.wrong { border-color: var(--rose); background: var(--rose-soft); }
 
   .trap-hl {
     background: var(--amber-soft); color: #92400E;
-    padding: 0 4px; border-radius: 5px; font-weight: 900;
+    padding: 0 4px; border-radius: 5px; font-weight: 600;
     border-bottom: 2px solid #F59E0B;
   }
 
   .feedback {
-    margin-top: 12px; padding: 14px; border-radius: 14px;
-    font-size: 13.5px; font-weight: 700;
+    margin-top: 12px; padding: 14px 15px; border-radius: 14px;
+    font-size: 14.5px; font-weight: 400; line-height: 1.6;
   }
-  .fb-pass { background: var(--green-soft); border: 1.5px solid #6EE7B7; color: #065F46; }
-  .fb-partial { background: var(--amber-soft); border: 1.5px solid #FCD34D; color: #92400E; }
-  .fb-fail { background: var(--rose-soft); border: 1.5px solid #FDA4AF; color: #9F1239; }
+  .fb-pass { background: var(--green-soft); border: 1.5px solid #6EE7B7; color: #064E3B; }
+  .fb-partial { background: var(--amber-soft); border: 1.5px solid #FCD34D; color: #78350F; }
+  .fb-fail { background: var(--rose-soft); border: 1.5px solid #FDA4AF; color: #881337; }
 
   .passage-box {
     background: var(--sky-soft); border: 1.5px solid #BAE6FD;
     border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
-    font-size: 13px; color: #0C4A6E;
+    font-size: 14px; font-weight: 400; line-height: 1.6; color: #0C4A6E;
   }
 
   /* Filter chips */
@@ -352,30 +355,30 @@
     background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal);
   }
   .toggle-pill:active { transform: scale(0.96); }
-  .muted { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13.5px; font-weight: 400; }
   .trap-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px; border-radius: 12px; background: var(--surface-soft);
-    margin-bottom: 7px; font-size: 13.5px; font-weight: 700;
+    margin-bottom: 7px; font-size: 14px; font-weight: 500;
   }
   .py-line {
-    font-size: 12px; font-weight: 600; color: var(--teal-dark);
-    line-height: 1.4; margin-top: 3px;
-    font-family: "Nunito", -apple-system, sans-serif;
+    font-size: 13px; font-weight: 400; color: var(--teal-dark);
+    line-height: 1.5; margin-top: 3px;
+    font-family: "Inter", -apple-system, sans-serif;
     letter-spacing: 0.01em;
   }
   .py-hidden { display: none; }
   .en-gloss-box {
-    margin-top: 6px; padding: 8px 11px; border-radius: 10px;
+    margin-top: 6px; padding: 9px 12px; border-radius: 10px;
     background: var(--sky-soft); color: #0C4A6E;
-    font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    font-size: 14px; font-weight: 400; line-height: 1.55;
   }
   .cat-btn {
     border: none; background: transparent; padding: 4px 0; text-align: left;
     font-family: inherit; cursor: pointer; width: 100%;
   }
   .cat-btn:active { opacity: 0.75; }
-  .cat-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+  .cat-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
   .cat-track { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
   .cat-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 </style>
@@ -474,9 +477,10 @@
           <div style="font-size:14px; font-weight:900;">Progress Saved Locally</div>
           <div class="muted">Use Safari/Chrome (not Drive preview) to keep your cache.</div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="chip" id="exportProgBtn" type="button">Save Backup</button>
           <label class="chip" style="cursor:pointer;">Load Backup<input id="importProgInput" type="file" accept=".json" style="display:none;" /></label>
+          <button class="chip" id="resetProgBtn" type="button" style="color:var(--rose); border-color:#FECDD3;">Reset Progress</button>
         </div>
       </div>
     </div>
@@ -1026,14 +1030,14 @@ function renderCardWidget(container, card, mode, onNext) {
       ${enHtml}
       ${showBack ? `
         <div class="flash-back-box">
-          <div style="font-size:15.5px; font-weight:900; color:var(--text); line-height:1.45; margin-bottom:6px;">${esc(card.en)}</div>
-          ${Array.isArray(card.enBreakdown) ? `<div style="display:grid; gap:5px; margin-bottom:8px;">${card.enBreakdown.map(line => `<div style="background:var(--amber-soft); color:#78350F; padding:6px 10px; border-radius:10px; font-size:13px; font-weight:800;">${esc(line)}</div>`).join("")}</div>` : ""}
-          <div style="background:var(--surface-soft); padding:8px 11px; border-radius:10px; margin-bottom:6px;">
-            <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">ZH Exam Answer</div>
-            <div style="font-weight:800; color:var(--teal-dark); font-size:13.5px;">${esc(card.answer)}</div>
+          <div style="font-size:15.5px; font-weight:600; color:var(--text); line-height:1.55; margin-bottom:8px;">${esc(card.en)}</div>
+          ${Array.isArray(card.enBreakdown) ? `<div style="display:grid; gap:6px; margin-bottom:9px;">${card.enBreakdown.map(line => `<div style="background:var(--amber-soft); color:#78350F; padding:7px 10px; border-radius:10px; font-size:13.5px; font-weight:500; line-height:1.45;">${esc(line)}</div>`).join("")}</div>` : ""}
+          <div style="background:var(--surface-soft); padding:9px 12px; border-radius:10px; margin-bottom:6px;">
+            <div style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;">ZH Exam Answer</div>
+            <div style="font-weight:500; color:var(--teal-dark); font-size:14.5px; line-height:1.5;">${esc(card.answer)}</div>
             ${card.answerPy && pyOn ? `<div class="py-line">${esc(card.answerPy)}</div>` : ""}
           </div>
-          ${card.trap ? `<div style="margin-top:4px; font-size:12.5px; color:var(--coral); font-weight:800;">⚠️ ${esc(card.trap)}</div>` : ""}
+          ${card.trap ? `<div style="margin-top:4px; font-size:13px; color:var(--coral); font-weight:500;">⚠️ ${esc(card.trap)}</div>` : ""}
         </div>
       ` : `<div class="flash-sub" style="margin-top:14px;">Tap card to reveal answer (English first!)</div>`}
     </div>
@@ -1133,7 +1137,7 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
       ${optEntries.map(([k, txt]) => `
         <label class="opt-item" data-k="${k}">
           <input type="checkbox" value="${k}" />
-          <div style="flex:1;"><div><strong>${k}.</strong> ${highlightTraps(txt, hlOn)}</div>${q.optsPy && q.optsPy[k] ? `<div class="${pyCls}" data-py="1">${esc(q.optsPy[k])}</div>` : ""}${q.optsEn && q.optsEn[k] ? `<div class="${enOn ? "" : "py-hidden"}" data-en="1" style="font-size:12.5px; color:#0369A1; font-weight:700; margin-top:2px;">EN: ${esc(q.optsEn[k])}</div>` : ""}</div>
+          <div style="flex:1;"><div><strong>${k}.</strong> ${highlightTraps(txt, hlOn)}</div>${q.optsPy && q.optsPy[k] ? `<div class="${pyCls}" data-py="1">${esc(q.optsPy[k])}</div>` : ""}${q.optsEn && q.optsEn[k] ? `<div class="${enOn ? "" : "py-hidden"}" data-en="1" style="font-size:13.5px; color:#0369A1; font-weight:400; line-height:1.5; margin-top:3px;">${esc(q.optsEn[k])}</div>` : ""}</div>
         </label>
       `).join("")}
     </div>
@@ -1215,9 +1219,9 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
     const curPyCls = state.showPinyin ? "py-line" : "py-line py-hidden";
     container.querySelector("#qFeedback").innerHTML = `
       <div class="feedback ${fbCls}">
-        <div><strong>${fbTitle}</strong> • Answer: <strong>${expected.join(", ")}</strong></div>
-        ${q.expEn ? `<div style="margin-top:7px; font-size:14.5px; font-weight:800; line-height:1.45;">${esc(q.expEn)}</div>` : ""}
-        ${q.exp ? `<div style="margin-top:8px; padding:7px 10px; border-radius:9px; background:rgba(255,255,255,0.6); font-size:12.5px; font-weight:700; opacity:0.92;"><span style="font-size:10.5px; text-transform:uppercase; opacity:0.75;">ZH:</span> ${highlightTraps(q.exp, true)}${q.expPy ? `<div class="${curPyCls}" data-py="1">${esc(q.expPy)}</div>` : ""}</div>` : ""}
+        <div style="font-weight:600;">${fbTitle} • Answer: <strong>${expected.join(", ")}</strong></div>
+        ${q.expEn ? `<div style="margin-top:7px; font-size:15px; font-weight:500; line-height:1.6;">${esc(q.expEn)}</div>` : ""}
+        ${q.exp ? `<div style="margin-top:8px; padding:8px 11px; border-radius:9px; background:rgba(255,255,255,0.65); font-size:13.5px; font-weight:400; line-height:1.55;"><span style="font-size:11px; font-weight:600; text-transform:uppercase; opacity:0.75;">ZH:</span> ${highlightTraps(q.exp, true)}${q.expPy ? `<div class="${curPyCls}" data-py="1">${esc(q.expPy)}</div>` : ""}</div>` : ""}
       </div>`;
     const btnRow = container.querySelector(".btn-row");
     btnRow.innerHTML = `<button class="cta-btn cta-soft" id="qUndoBtn" type="button" style="flex:0 0 auto; width:auto; padding:12px 16px;">↩ Undo</button><button class="cta-btn cta-teal" id="qNextBtn" type="button" style="flex:1 1 0; width:auto;">Next →</button>`;
@@ -1418,6 +1422,17 @@ document.getElementById("importProgInput").addEventListener("change", (e) => {
     } catch (err) { alert("Could not read backup file."); }
   };
   r.readAsText(f, "UTF-8");
+});
+document.getElementById("resetProgBtn").addEventListener("click", () => {
+  if (!confirm("Reset all quiz scores, mastery, and streak to zero?")) return;
+  state = defaultState();
+  qSession = [];
+  qHistory = [];
+  pHistory = [];
+  save();
+  renderCheckGroup("planChecklist", CHECKLIST_ITEMS);
+  renderCheckGroup("timelineList", TIMELINE_ITEMS);
+  alert("Progress reset to 0%!");
 });
 
 updateDashboard();

@@ -1105,6 +1105,15 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
 
   container.querySelector("#qCheckBtn").addEventListener("click", () => {
     if (window._skimTimer) { clearInterval(window._skimTimer); window._skimTimer = null; }
+    // Snapshot prior state so ↩ Undo restores cleanly after a fat-finger tap
+    const snap = {
+      prevAns: state.answeredQs[q.id] ? JSON.parse(JSON.stringify(state.answeredQs[q.id])) : undefined,
+      prevMem: state.mem[q.id] ? JSON.parse(JSON.stringify(state.mem[q.id])) : undefined,
+      prevMisses: [...state.misses],
+      prevDay: state.dayDone[todayStr()] || 0,
+      prevSessionLen: qSession.length,
+      prevSessionScore: qSessionScore,
+    };
     const picked = Array.from(container.querySelectorAll("#qOpts input:checked")).map(i => i.value).sort();
     const expected = [...q.ans].sort();
     const pts = scoreMultiSelect(picked, expected);
@@ -1137,7 +1146,17 @@ function renderQuizWidget(container, q, isHard, onScored, onNext) {
         ${q.exp ? `<div style="margin-top:6px; font-weight:600;">${highlightTraps(q.exp, true)}${q.expPy ? `<div class="${curPyCls}" data-py="1">${esc(q.expPy)}</div>` : ""}</div>` : ""}
       </div>`;
     const btnRow = container.querySelector(".btn-row");
-    btnRow.innerHTML = `<button class="cta-btn cta-teal" id="qNextBtn" type="button">Next →</button>`;
+    btnRow.innerHTML = `<button class="cta-btn cta-soft" id="qUndoBtn" type="button" style="flex:0 0 auto;">↩ Undo</button><button class="cta-btn cta-teal" id="qNextBtn" type="button">Next →</button>`;
+    btnRow.querySelector("#qUndoBtn").addEventListener("click", () => {
+      if (snap.prevAns === undefined) delete state.answeredQs[q.id]; else state.answeredQs[q.id] = snap.prevAns;
+      if (snap.prevMem === undefined) delete state.mem[q.id]; else state.mem[q.id] = snap.prevMem;
+      state.misses = snap.prevMisses;
+      state.dayDone[todayStr()] = snap.prevDay;
+      qSession.length = snap.prevSessionLen;
+      qSessionScore = snap.prevSessionScore;
+      save();
+      renderQuizWidget(container, q, isHard, onScored, onNext);
+    });
     btnRow.querySelector("#qNextBtn").addEventListener("click", onNext);
     // One-handed MRT ergonomics: gently scroll feedback + Next button into view
     setTimeout(() => btnRow.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
